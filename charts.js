@@ -67,11 +67,11 @@ function candleGraphic(data,p,mini=false,selected=null){
  }
  const marks=mini?[0,n-1]:[0,Math.floor((n-1)/3),Math.floor((n-1)*2/3),n-1]
  for(const i of marks){const xpos=i===0?left:i===n-1?W-right:x(i),anchor=i===0?'start':i===n-1?'end':'middle';g+='<text x="'+xpos+'" y="'+(mini?91:245)+'" text-anchor="'+anchor+'" class="cg-axis">'+axisTime(c[i].at,p)+'</text>'}
- return '<svg class="time-chart '+(mini?'mini':'full')+'" viewBox="0 0 '+W+' '+H+'" '+(mini?'role="img" aria-label="일별 토큰 가격"':'aria-label="시간별 캔들 가격 및 거래량"')+'>'+g+'</svg>'
+ return '<svg class="time-chart '+(mini?'mini':'full')+'" viewBox="0 0 '+W+' '+H+'" '+(mini?'role="img" aria-label="4시간봉 토큰 가격"':'aria-label="시간별 캔들 가격 및 거래량"')+'>'+g+'</svg>'
 }
 function compactChart(i){
- const rows=market(i).rows,data=candleWindow(rows,'1D',time(),null,12)
- return candleGraphic(data,'1D',true)
+ const rows=market(i).rows,data=candleWindow(rows,'4H',time(),null,12)
+ return candleGraphic(data,'4H',true)
 }
 function openChart(i){
  if(![0,1].includes(i)||!s?.profiles||busy)return

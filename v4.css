@@ -60,3 +60,14 @@ button.token-card,.sky button.token-card{display:block;width:100%;min-width:0;te
 .candle-values div{padding:10px;background:var(--fog);border-radius:12px;min-width:0}.candle-values small,.candle-values b{display:block}.candle-values b{font-size:14px;margin-top:3px;overflow-wrap:anywhere}
 .vol-summary{background:var(--fog);padding:10px;border-radius:12px;margin-bottom:10px;font-size:12px;flex-wrap:wrap}
 @media(max-width:360px){button.token-card{padding:9px}.token-card .price{font-size:19px}.chart-caption small{font-size:9px}}
+.mem-by,.mem-actions,.mem-controls,.mem-heart{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.mem-by{flex:1;min-width:0;flex-wrap:nowrap}.mem-by>div:last-child{min-width:0}.mem-by .avatar{width:38px;height:38px;font-size:19px;border-width:2px;margin:0;flex:none}.mem-by small,.mem-day{display:block;font-size:11px;margin-top:3px}
+.mem-day{margin:19px 0 5px;color:var(--accent)}.mem-post h3{margin-bottom:6px}.mem-post p,.mem-comment p{white-space:pre-wrap;overflow-wrap:anywhere}
+.mem-post details{margin:0;text-align:right}.mem-post summary{list-style:none;cursor:pointer;font-size:22px;padding:8px}.mem-post summary::-webkit-details-marker{display:none}
+.mem-image{width:100%;max-height:420px;object-fit:contain;border-radius:16px;background:var(--fog);display:block;margin:12px auto}
+.mem-actions{margin:12px 0 4px;border-top:1px solid var(--line);padding-top:9px}.mem-post button{font-size:13px;padding:8px 12px;min-height:38px}.mem-post button+button{margin-top:0!important}
+.mem-post .mem-heart{color:#b9567e;background:#ffedf4}.mem-heart[aria-pressed=true] svg{animation:popHeart .33s ease-out}@keyframes popHeart{50%{transform:scale(1.28)}}
+.mem-comment{padding:12px 0 0;border-top:1px solid var(--line);margin-top:9px}.mem-comment.nested{margin-left:24px;padding:10px 12px 0;background:var(--fog);border-radius:14px;border:0}
+.mem-comment .avatar{width:29px;height:29px;font-size:14px}.mem-comment p{margin:5px 0 0;font-size:14px}.mem-controls button,.sky .mem-controls button{background:transparent;padding:6px 3px;font-size:12px}
+.mem-post .mem-write{width:100%;margin-top:10px;text-align:left;color:var(--accent);background:var(--fog)}
+#editor{width:min(92vw,430px);max-height:88dvh;overflow:auto;border:0;border-radius:24px;padding:21px;color:inherit;overflow-wrap:anywhere}#editor::backdrop{background:#36203363;backdrop-filter:blur(3px)}#editor textarea{min-height:115px}#editor .actions button{margin:0}#editor .mem-image{max-height:170px}

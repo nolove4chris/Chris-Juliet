@@ -43,7 +43,7 @@ function render(){
  if(juror){$('app').innerHTML=guest?trial(guest,true):empty('초대권 확인 중…');return}
  if(!s?.profiles){$('app').innerHTML=welcome();if(pair&&[0,1].includes(s.invitedRole))selectRole(s.invitedRole);return}
  $('who').textContent=s.profiles[s.role].name;navigation()
- const view={home,trade:tradeForm,chartDetail:detailChart,history:()=>card('<h3>Trade History</h3>'+ (trades().map(t=>tradeEntry(t)).join('')||empty('아직 거래가 없어요.'))),court,settings,report,archive}
+ const view={home,memory:memoryFeed,trade:tradeForm,chartDetail:detailChart,history:()=>card('<h3>Trade History</h3>'+ (trades().map(t=>tradeEntry(t)).join('')||empty('아직 거래가 없어요.'))),court,settings,report,archive}
  $('app').innerHTML=(page!=='home'&&!s.linked?banner():'')+(view[page]?view[page]():letters())
  if(!s.linked)document.querySelectorAll('#app .card button.primary').forEach(b=>{if(!['settings','archive'].includes(page))b.disabled=true})
  if($('qty'))estimate()
@@ -68,7 +68,7 @@ async function refresh(force=false){
  const keep=!force&&ready&&!juror&&s.profiles&&page!=='home'&&page!=='history'&&page!=='report'
  const fields=keep?[...document.querySelectorAll('main input,main textarea,main select')].filter(x=>x.type!=='file').map(x=>[x.id,x.value,x.checked]):[]
  const focus=document.activeElement.id,opened=[...document.querySelectorAll('details[open]')].map(x=>x.id)
- if(keep&&document.querySelector('input[type=file]')?.files?.length){$('status').textContent='새 기록이 도착했어요. 사진을 저장하면 갱신돼요.';return}
+ if(keep&&document.querySelector('main input[type=file]')?.files?.length){$('status').textContent='새 기록이 도착했어요. 사진을 저장하면 갱신돼요.';return}
  render();ready=true
  for(const [i,v,b] of fields)if($(i)&&!['theme','symbol','start','me'].includes(i)){$(i).value=v;$(i).checked=b}
  if(keep){for(const i of opened)if($(i))$(i).open=true;$(focus)?.focus({preventScroll:true});if($('qty'))estimate()}
@@ -136,7 +136,8 @@ async function compose(){
 
 const labels=['Chris','Juliet','Draw'],pct=x=>(x>0?'+':'')+x.toFixed(2)+'%',running=k=>['voting','awaiting_response'].includes(k.status)
 const state=k=>({awaiting_response:'답변 대기',voting:'투표 중',declined:'거절로 종료',expired:'응답 기한 만료',cancelled:'취소됨',insufficient_votes:'투표 부족',resolved:k.winner<0?'무승부':(juror?labels[k.winner]:name(k.winner))+' 승소'})[k.status]
-const caution=`<div class="notice">가벼운 일상 이야기만 적어 주세요. 이름·회사·연락처·SNS·링크는 빼고, 폭력이나 협박, 스토킹, 성적 피해는 접수하지 마세요. 두 사람 모두 동의한 뒤에만 초대한 사람에게 공개돼요.<br>각자 6석 · 24시간 또는 12표 도달 시 마감. 한쪽 친구만 참여해도 5표부터 유효해요. 중립표를 포함해 55 / 65 / 75 / 90% 이상 지지 시 승자와 패자 가격이 각각 ±0.5 / 1 / 1.5 / 2% 움직여요.</div>`
+const legacyCaution=`<div class="notice">가벼운 일상 이야기만 적어 주세요. 이름·회사·연락처·SNS·링크는 빼고, 폭력이나 협박, 스토킹, 성적 피해는 접수하지 마세요. 두 사람 모두 동의한 뒤에만 초대한 사람에게 공개돼요.<br>각자 6석 · 24시간 또는 12표 도달 시 마감. 한쪽 친구만 참여해도 5표부터 유효해요. 중립표를 포함해 55 / 65 / 75 / 90% 이상 지지 시 승자와 패자 가격이 각각 ±0.5 / 1 / 1.5 / 2% 움직여요.</div>`
+const caution=legacyCaution.replace('각자 6석 · 24시간 또는 12표 도달 시 마감. 한쪽 친구만 참여해도 5표부터 유효해요.','각자 2석 · 4표가 모이면 즉시 마감해요. 24시간 후에는 3표부터 유효해요.')
 const consent=`<label class="check"><input type="checkbox" id="agree">두 진술의 초대 공개와 투표 기준, 최대 ±2% 가격 변동에 동의해요.</label>`
 function court(){
  const cases=s.cases.slice().sort((a,b)=>b.end-a.end),cur=cases.find(running)
@@ -162,12 +163,12 @@ function trial(k,g=false){
  if(g){
  actions=k.choice!=null?`<b>내 선택 · ${labels[k.choice]} (확정)</b>${btn('우리도 시작하기',"location.replace(location.pathname)",'primary')}`:`<h3>어느 입장에 더 공감하나요?</h3><small>링크는 전달하지 마세요. 초대한 사람과 관계없이 자유롭게 선택해요. 이 투표는 가상의 토큰 가격에 영향을 줍니다.</small><div class="tabs">${[0,2,1].map(i=>btn(i===2?'둘 다 이해돼요':labels[i],`await vote(${i})`)).join('')}</div>`
  }else{
- if(wait&&k.by!==s.role)actions=caution+body('내 입장')+consent+btn('수락하고 투표 시작',`await change('answer',{id:'${k.id}',body:val('body'),consent:$('agree').checked})`,'primary')+btn('거절하기',`await change('decline',${ref})`)
+ if(wait&&k.by!==s.role)actions=(k.capacity===4?caution:legacyCaution)+body('내 입장')+consent+btn('수락하고 투표 시작',`await change('answer',{id:'${k.id}',body:val('body'),consent:$('agree').checked})`,'primary')+btn('거절하기',`await change('decline',${ref})`)
  if(k.status==='voting')actions=seats(k)
  if(live&&k.status==='voting')actions+='<small>배심원별 선택은 공개되지 않아요.</small>'; if(!live&&k.events.length)actions+=btn('차트 보기',"go('home')")
  if(k.visible||wait&&k.by===s.role)actions+=btn(wait?'접수 취소':'공개 철회',`if(confirm('${live?'사건을 취소할까요?':'정산은 유지하고 외부 열람을 차단할까요?'}'))await change('withdraw',${ref})`,'danger')
  }
- return `<section class="card" id="case${k.id}">${nameplate}${text}${!wait?'투표 '+k.total+' / 12명':''}${result}${actions}<div class="actions">${btn('신고',`await flag('${k.id}')`)}</div></section>`
+ return `<section class="card" id="case${k.id}">${nameplate}${text}${!wait?'투표 '+k.total+' / '+(k.capacity||12)+'명 · 최소 '+(k.capacity===4?3:5)+'표':''}${result}${actions}<div class="actions">${btn('신고',`await flag('${k.id}')`)}</div></section>`
 }
 async function vote(i){if(confirm(labels[i]+' 선택을 확정할까요? 제출 후에는 변경할 수 없어요.')){await send('vote',{id:juror,key:invite,choice:i});await refresh(true)}}
 async function flag(id){const reason=prompt('신고 사유를 적어 주세요.');if(reason){await send(juror?'flag':'flagMember',{id,key:invite,reason});notify('신고가 접수됐어요.')}}
@@ -196,7 +197,7 @@ async function restore(){
 try{old=JSON.parse(localStorage.getItem('cj-love-v1'))}catch{}
 setInterval(tick,1000)
 let lastChartMinute=-1
-setInterval(()=>{const minute=Math.floor(time()/60000);if(page==='chartDetail'&&s?.profiles&&!document.hidden&&!busy&&minute!==lastChartMinute){lastChartMinute=minute;renderChartOnly()}},15000)
+setInterval(()=>{const minute=Math.floor(time()/60000);if(page==='home'&&s?.profiles&&!document.hidden&&!busy&&minute!==lastChartMinute){lastChartMinute=minute;render()}else if(page==='chartDetail'&&s?.profiles&&!document.hidden&&!busy&&minute!==lastChartMinute){lastChartMinute=minute;renderChartOnly()}},15000)
 setInterval(()=>{if(!document.hidden&&api&&(juror||page==='coupon'))refresh()},15000)
 window.addEventListener('online',()=>refresh(true))
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js')

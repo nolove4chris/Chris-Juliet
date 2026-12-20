@@ -24,11 +24,24 @@ function market(i){
 }
 function eventRow(t){return `<div class="entry"><b>Love Court · ${sym(t.token)}</b><p>${money(t.before)} → ${money(t.price)} (${pct(t.actual)})</p><small>${date(t.at)} · 시스템 가격 조정</small>${btn('판결 보기',`go('court');$('case${t.caseId}')?.scrollIntoView()`)}</div>`}
 function go(k){page=k;tab=0;render();scrollTo(0,0)}
+function hasDraft(){
+ return ['note','title','body','me','symbol','start','theme','partner','email','pw','pass'].some(id=>{
+  const e=$(id);return e&&(e.tagName==='SELECT'?e.selectedIndex!==Math.max(0,Array.from(e.options).findIndex(o=>o.defaultSelected)):e.value!==e.defaultValue)
+ })||!!document.querySelector('#app input[type=file]')?.files?.length
+}
+function logoHome(){
+ if(busy)return
+ if((juror||pair&&!s?.profiles||page!=='home')&&hasDraft()&&!confirm('작성 중인 내용이 저장되지 않아요. 홈으로 이동할까요?'))return
+ if(juror||pair&&!s?.profiles){if(confirm('초대 화면을 나가고 홈으로 이동할까요?'))location.replace(root);return}
+ if(!s?.profiles&&s?.newUser&&!$('me')){if(hasDraft()&&!confirm('작성 중인 내용이 저장되지 않아요. 홈으로 이동할까요?'))return;render()}
+ if(s?.profiles&&page!=='home'){page='home';tab=0;render();const app=$('app');if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)app.animate?.([{opacity:.65,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:180,easing:'ease-out'})}
+ window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+}
 function render(){
- document.documentElement.classList.toggle('sky',s?.theme==='sky'&&!juror)
+ document.documentElement.classList.toggle('sky',(s?.theme==='sky'||s?.newUser&&s.invitedRole===0)&&!juror)
  $('who').hidden=$('nav').hidden=!!juror||!s?.profiles
  if(juror){$('app').innerHTML=guest?trial(guest,true):empty('초대권 확인 중…');return}
- if(!s?.profiles){$('app').innerHTML=welcome();return}
+ if(!s?.profiles){$('app').innerHTML=welcome();if(pair&&[0,1].includes(s.invitedRole))selectRole(s.invitedRole);return}
  $('who').textContent=s.profiles[s.role].name;navigation()
  const view={home,trade:tradeForm,history:()=>card('<h3>Trade History</h3>'+ (trades().map(t=>tradeEntry(t)).join('')||empty('아직 거래가 없어요.'))),court,settings,report,archive}
  $('app').innerHTML=(page!=='home'&&!s.linked?banner():'')+(view[page]?view[page]():letters())
@@ -41,6 +54,7 @@ async function refresh(force=false){
  const n=++version
  try{
  const next=juror?await api('view',{id:juror,key:invite}):await api('read')
+ if(!juror&&pair&&next.newUser)next.invitedRole=(await api('pairInfo',{key:pair})).role
  if(n!==version)return
  if(juror){guest=next;offset=(next.now||Date.now())-Date.now()}
  else{
@@ -65,8 +79,23 @@ async function refresh(force=false){
  }
 }
 function login(){return `<details id="login"><summary>${member?'기기 로그아웃':'이메일로 계정 보관 · 로그인'}</summary>${member?btn('로그아웃',"await account('logout')"):input('email','이메일','','128','email')+input('pw','비밀번호','','128','password')+`<div class="actions">${s.profiles?btn('현재 계정 보관',"await account('link')"):''}${btn('기존 계정 로그인',"await account('login')")}</div>`}</details>`}
-function welcome(){return `<section class="hero welcome">${art('mail')}<div class="eyebrow">OUR LITTLE LOVE MARKET</div><h2>${pair?'Together, at last.':'Just the two of us.'}</h2><p>${pair?'초대받은 거래소에 내 이름으로 참여해요.':'서로에게 전하는 마음을 차곡차곡 모아 봐요.'}</p></section>`+card(input('me','나의 애칭',s.name||'',24)+(pair?'':input('partner','연인의 애칭 · 선택','',24))+btn('우리의 거래소 시작하기','await start()','primary')+login()+(pair?homeBtn:'')+(old?btn('이전 기록 보관함',"$('app').innerHTML=archive()") :''))}
-async function start(){await send(pair?'join':'start',{name:val('me'),partner:val('partner'),key:pair});location.replace(location.pathname)}
+const roleNames=['Chris','Juliet'],roleThemes=['Sky Blue','Rose Pink']
+function rolePicker(){
+ if(pair)return `<div class="invite-role ${s.invitedRole===1?'rose':'blue'}"><small>초대받은 역할</small><b>${roleNames[s.invitedRole]||'확인 중'}</b><span>${roleThemes[s.invitedRole]||''}</span></div>`
+ return `<fieldset class="role-field"><legend>나는 누구인가요?</legend><div class="role-options">${roleNames.map((name,i)=>`<label class="role-choice ${i?'rose':'blue'}"><input type="radio" name="coupleRole" id="role${i}" value="${i}" onchange="selectRole(${i})"><span class="role-face">${roleArt(i)}</span><strong>${name}</strong><span>${i?'여자친구':'남자친구'}</span><small>${roleThemes[i]}</small></label>`).join('')}</div></fieldset>`
+}
+function roleArt(i){return i?'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 28C6 11 15 4 24 4s18 7 15 24l3 9H6z" fill="#b96a86"/><circle cx="24" cy="22" r="11" fill="#ffeadc"/><path d="M12 20Q12 7 24 9T36 20Q30 18 26 12Q20 19 12 20" fill="#b96a86"/><path d="M10 44Q11 33 24 33T38 44" fill="#e9a5bb"/><path d="M21 25q3 3 6 0" fill="none" stroke="#a56c6c" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="22" r="12" fill="#ffeadc"/><path d="M12 22Q8 6 23 5Q39 4 37 23L32 16Q26 18 20 13L14 23Z" fill="#6e859b"/><path d="M9 44Q11 33 24 33T39 44" fill="#91bfe2"/><path d="M21 25q3 3 6 0" fill="none" stroke="#a56c6c" stroke-linecap="round"/></svg>'}
+function selectRole(i){
+ document.documentElement.classList.toggle('sky',i===0)
+ if($('me'))$('me').placeholder=roleNames[i]
+ if($('partner'))$('partner').placeholder=roleNames[1-i]
+}
+function welcome(){return `<section class="hero welcome">${art('mail')}<div class="eyebrow">OUR LITTLE LOVE MARKET</div><h2>${pair?'Together, at last.':'Just the two of us.'}</h2><p>${pair?'초대받은 거래소에 내 이름으로 참여해요.':'서로에게 전하는 마음을 차곡차곡 모아 봐요.'}</p></section>`+card(rolePicker()+input('me','나의 애칭 · 선택',s.name||'',24)+(pair?'':input('partner','연인의 애칭 · 선택','',24))+btn('우리의 거래소 시작하기','await start()','primary')+login()+(pair?homeBtn:'')+(old?btn('이전 기록 보관함',"$('app').innerHTML=archive()") :''))}
+async function start(){
+ const selected=document.querySelector('input[name=coupleRole]:checked'),role=pair?s.invitedRole:selected?Number(selected.value):null
+ if(![0,1].includes(role))throw Error('Chris 또는 Juliet을 먼저 선택해 주세요.')
+ await send(pair?'join':'start',{name:val('me')||roleNames[role],partner:val('partner')||roleNames[1-role],key:pair,role});location.replace(location.pathname)
+}
 function share(l){return `<div class="actions">${btn('링크 복사',`await copyLink('${l}')`)}${btn('공유',`await shareLink('${l}')`)}</div>`}
 async function copyLink(l){try{await navigator.clipboard.writeText(l);notify('복사했어요')}catch{prompt('링크를 복사하세요',l)}}
 async function shareLink(l){if(navigator.share)await navigator.share({url:l});else await copyLink(l)}
@@ -134,7 +163,7 @@ async function flag(id){const reason=prompt('신고 사유를 적어 주세요.'
 function tick(){document.querySelectorAll('[data-end]').forEach(el=>{let n=Math.ceil((+el.dataset.end-time())/1000);el.textContent=n<=0?'마감 처리 중':Math.floor(n/3600)+'시간 '+Math.floor(n%3600/60)+'분 '+n%60+'초 남음'})}
 function settings(){
  const p=s.profiles[s.role]
- return card(`<h3>나의 프로필</h3>${input('me','애칭',p.name,24)}${input('symbol','토큰 심볼',p.symbol,8)}<label>프로필 사진</label><input id="photo" type="file" accept="image/*">${input('start','연애 시작일',s.start,12,'date')}<label>색상 테마</label><select id="theme"><option value="sky">Sky Blue</option><option value="rose" ${s.theme==='rose'?'selected':''}>Rose Pink</option></select>${btn('저장하기','await profile()','primary')}${login()}<small>브라우저를 지우거나 휴대폰을 바꾸기 전에 이메일로 계정을 보관해 주세요.</small>`)+card(`<h3>기록 관리</h3>${input('pass','백업 암호 · 8자 이상','',128,'password')}${btn('내 기록 암호화 내보내기','await exportData()')}${btn('이전 기기 기록',"go('archive')")}<div class="actions">${btn('연결 해제',`if(confirm('양쪽 모두 이 거래소에 다시 접근할 수 없어요. 진행 중인 재판도 취소돼요. 백업을 마쳤나요?'))await change('leave',{},'home')`,'danger')}</div>`)
+ return card(`<h3>나의 프로필</h3><small>나의 역할 · ${roleNames[s.role]}</small>${input('me','애칭',p.name,24)}${input('symbol','토큰 심볼',p.symbol,8)}<label>프로필 사진</label><input id="photo" type="file" accept="image/*">${input('start','연애 시작일',s.start,12,'date')}<label>색상 테마</label><select id="theme"><option value="sky">Sky Blue</option><option value="rose" ${s.theme==='rose'?'selected':''}>Rose Pink</option></select>${btn('저장하기','await profile()','primary')}${login()}<small>브라우저를 지우거나 휴대폰을 바꾸기 전에 이메일로 계정을 보관해 주세요.</small>`)+card(`<h3>기록 관리</h3>${input('pass','백업 암호 · 8자 이상','',128,'password')}${btn('내 기록 암호화 내보내기','await exportData()')}${btn('이전 기기 기록',"go('archive')")}<div class="actions">${btn('연결 해제',`if(confirm('양쪽 모두 이 거래소에 다시 접근할 수 없어요. 진행 중인 재판도 취소돼요. 백업을 마쳤나요?'))await change('leave',{},'home')`,'danger')}</div>`)
 }
 async function profile(){const p={name:val('me'),symbol:val('symbol'),theme:val('theme'),start:val('start'),photo:await photoData($('photo').files[0])||s.profiles[s.role].photo};await change('profile',p,'home')}
 function archive(){

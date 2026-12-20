@@ -61,7 +61,7 @@ document.getElementById('languageTop').innerHTML=languageMenu()
 document.querySelector('#app .empty').textContent=loc('우리의 거래소를 열고 있어요…','Opening your Love Market…','ふたりの取引所を開いています…')
 document.getElementById('brandHome').ariaLabel=loc('Chris & Juliet 홈','Chris & Juliet home','Chris & Juliet ホーム')
 const bundle=document.createElement('script')
-bundle.src='./ui-'+uiLang+'.js?v=4.4'
+bundle.src='./ui-'+uiLang+'.js?v=4.6'
 bundle.onerror=()=>{document.getElementById('app').textContent=loc('언어 파일을 불러올 수 없어요. 새로고침해 주세요.','Could not load the language file. Please refresh.','言語ファイルを読み込めません。再読み込みしてください。')}
 document.body.appendChild(bundle)
 function displayDay(value){return /^\d{4}-\d{2}-\d{2}$/.test(value)?new Date(value+'T00:00:00Z').toLocaleDateString(uiLang,{timeZone:'UTC'}):value}

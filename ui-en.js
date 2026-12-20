@@ -257,7 +257,7 @@ function render(){
  if(juror){$('app').innerHTML=guest?trial(guest,true):empty('Checking invitation…');return}
  if(!s?.profiles){$('app').innerHTML=welcome();if(pair&&[0,1].includes(s.invitedRole))selectRole(s.invitedRole);return}
  $('who').textContent=s.profiles[s.role].name;navigation()
- const view={home,memory:memoryFeed,trade:tradeForm,chartDetail:detailChart,history:()=>card('<h3>Trade History</h3>'+ (trades().map(t=>tradeEntry(t)).join('')||empty('No trades yet.'))),court,settings,report,archive}
+ const view={home,capsule:capsuleRoom,memory:memoryFeed,trade:tradeForm,chartDetail:detailChart,history:()=>card('<h3>Trade History</h3>'+ (trades().map(t=>tradeEntry(t)).join('')||empty('No trades yet.'))),court,settings,report,archive}
  $('app').innerHTML=(page!=='home'&&!s.linked?banner():'')+(view[page]?view[page]():letters())
  if(!s.linked)document.querySelectorAll('#app .card button.primary').forEach(b=>{if(!['settings','archive'].includes(page))b.disabled=true})
  if($('qty'))estimate()
@@ -272,7 +272,7 @@ async function refresh(force=false){
  if(n!==version)return
  if(juror){guest=next;offset=(next.now||Date.now())-Date.now()}
  else{
- if(next.newUser&&s?.profiles){page='home';keys={};link=''}
+ if(next.newUser&&s?.profiles){$('podLetter')?.close();page='home';keys={};link=''}
  if(pair&&next.newUser&&!ready)page='home'
  offset=(next.now||Date.now())-Date.now()
  s=next

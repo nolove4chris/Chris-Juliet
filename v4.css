@@ -83,3 +83,19 @@ html:lang(en) .intro h2{letter-spacing:-1px}
 html:lang(en) .token-card-head{flex-wrap:wrap}
 html:lang(en) .chart-caption{flex-wrap:wrap}
 html:lang(en) .mem-actions small{overflow-wrap:anywhere}
+#podShelf{scroll-margin-top:12px;padding:22px 0 8px}#podShelf h3{margin:0 0 12px;font-size:17px}#podShelf h3 small{color:var(--accent)}
+.pod-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#podShelf .pod-card{display:flex;flex-direction:column;align-items:center;min-width:0;padding:9px 9px 15px;border-radius:22px;background:linear-gradient(155deg,var(--pod-light) -75%,white 67%);border:1px solid var(--pod-light);color:inherit;box-shadow:0 5px 16px #6f46600a;opacity:1}
+#podShelf .pod-card:disabled{cursor:default;filter:none}
+.pod-art{width:100%;max-width:152px;display:block;margin:0 auto 6px}
+.pod-card strong{font-size:15px;overflow-wrap:anywhere;max-width:100%;margin-bottom:3px}
+.pod-card small{font-weight:500;margin-bottom:8px;max-width:100%;overflow-wrap:anywhere}
+.pod-card time{font-size:11px;line-height:1.55;font-weight:500;margin-top:auto}
+.pod-card span{font-size:12px;margin-top:9px;border-radius:30px;padding:6px 10px;background:var(--fog);color:var(--accent)}
+.pod-card.pod-open span{background:var(--pod-light);color:#513e50}
+.pod-open:active{transform:scale(.98)}.pod-open .pod-art{animation:podBloom .4s ease-out}
+@keyframes podBloom{from{transform:translateY(4px) scale(.94)}to{transform:none}}
+#podLetter{width:min(90vw,410px);border:0;padding:0;border-radius:26px;color:inherit;max-height:85dvh;overflow:auto;overscroll-behavior:contain}
+#podLetter::backdrop{background:#34223c65;backdrop-filter:blur(4px)}
+#podLetter>div{background:linear-gradient(160deg,var(--pod-light) -30%,white 53%);padding:18px 22px 23px;text-align:center;overflow-wrap:anywhere}
+#podLetter .pod-art{width:115px}#podLetter h3{margin-bottom:6px}#podLetter p{white-space:pre-wrap;text-align:left;line-height:1.8;margin:20px 0 10px}

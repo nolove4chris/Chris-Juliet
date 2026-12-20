@@ -14,3 +14,49 @@ header #brandHome:hover{filter:none}#brandHome:focus-visible{outline:2px solid v
 .role-choice:has(input:checked){border-color:currentColor;box-shadow:0 4px 12px #62768b16}.role-choice:focus-within{outline:2px solid currentColor;outline-offset:2px}
 .role-choice strong{font:700 20px Georgia,serif}.role-choice small{color:inherit;font-weight:400}.role-face{width:48px;height:48px;display:block}.role-face svg{width:100%;height:100%}
 .invite-role{border-radius:17px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:4px}.invite-role b{font:700 23px Georgia,serif}.invite-role small,.invite-role span{color:inherit}
+
+/* V4.2: welcoming story and time-based token charts */
+.hero.intro{margin-top:10px;padding:22px 16px 21px;background:linear-gradient(145deg,#fff6f6,#fce7ef 55%,#f2edf9);isolation:isolate}
+.hero.intro:before,.hero.intro:after{opacity:.45;z-index:-1}
+.intro .intro-art{display:block;max-width:330px;width:100%;height:auto;margin:7px auto 0}
+.hero.intro h2{font-family:system-ui,sans-serif;font-style:normal;font-weight:850;font-size:clamp(25px,7.8vw,34px);letter-spacing:-1.6px;line-height:1.22;margin:2px 0 13px;color:#84435f}
+.hero.intro p{font-size:14px;color:#886378;line-height:1.75}
+.intro-actions{display:flex;gap:7px;justify-content:center;margin:17px 0 11px;flex-wrap:wrap}
+.intro-actions span{padding:7px 10px;font-size:12px;background:#fff9;border:1px solid #fff;border-radius:20px;color:#a25277;font-weight:700}
+.hero.intro>small{font-size:11px;color:#927888}.sky .hero.intro{background:linear-gradient(145deg,#f8fcff,#e4f1fc,#f7edf6)}
+.sky .hero.intro h2,.sky .hero.intro p,.sky .intro-actions span{color:#3c6384}
+button.token-card,.sky button.token-card{display:block;width:100%;min-width:0;text-align:left;background:linear-gradient(150deg,#fff,#fffafb);color:inherit;box-shadow:0 6px 22px #a76b8609;border:1px solid var(--line);padding:12px;font-weight:400;border-radius:23px}
+.sky button.token-card{background:linear-gradient(150deg,#fff,#f7fbff)}
+.token-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.token-card-head{display:flex;align-items:center;gap:5px;justify-content:space-between;min-width:0}
+.token-card-head b{overflow-wrap:anywhere;line-height:1.2;font-size:14px}.token-card-head small{display:block;font-size:10px;margin-top:4px}
+.token-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0}.token-dot.blue{background:#83b7dc;box-shadow:0 0 0 3px #e4f0f9}.token-dot.rose{background:#d786a5;box-shadow:0 0 0 3px #fce9f1}
+.token-card .price{display:block;font-size:clamp(19px,6vw,26px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.token-card>small{font-size:10px;display:block}.token-card .token-hold{font-size:10px;line-height:1.35;white-space:normal}
+.token-card-link{border-top:1px solid var(--line);display:flex;justify-content:space-between;color:var(--accent);font-size:11px;font-weight:750;padding-top:8px;margin-top:8px}
+.time-chart{width:100%;display:block;overflow:visible;touch-action:manipulation;user-select:none}.time-chart.mini{margin:6px 0 0}.time-chart.full{margin:8px 0 0}
+.cg-grid{stroke:var(--line);stroke-width:.8;stroke-dasharray:3 3}.cg-axis{font-size:9px;fill:currentColor;opacity:.65;font-weight:500}
+.cg-up{fill:#6cae99;stroke:#6cae99}.cg-down{fill:#ab86c4;stroke:#ab86c4}.cg-flat{fill:#a5a4ae;stroke:#a5a4ae}.cg-vol{opacity:.45;stroke:none}.cg-court{fill:#dd9a64;stroke:#fff;stroke-width:.7}.cg-selection{fill:var(--fog);stroke:var(--accent);stroke-opacity:.24;stroke-width:.8}
+.cg-hit{fill:transparent;cursor:pointer;outline:none}.cg-hit:focus-visible{stroke:var(--accent);stroke-width:1}
+.trade-chart-links,.chart-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.trade-chart-links button{font-size:12px;padding:10px 4px}
+.detail-heading{display:flex;align-items:center;gap:9px;margin-top:4px}
+.detail-heading h2{font:italic 25px Georgia,serif;color:var(--accent)}
+.chart-back{min-width:44px;font-size:25px;line-height:1;padding:8px;background:var(--fog)}
+.chart-switch .chart-token{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;padding:13px;background:white;border:1px solid var(--line);color:inherit;position:relative}
+.chart-token .token-dot{position:absolute;right:13px;top:16px}.chart-token b{padding-right:14px;overflow-wrap:anywhere;max-width:100%}
+.chart-token small{font-weight:500;font-size:10px}.chart-switch .chart-token.chosen{border-color:var(--accent);background:var(--fog);box-shadow:inset 0 0 0 1px var(--accent)}
+.chart-price-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.chart-price-head .price{font-size:32px;word-break:break-all}.chart-price-head .pill{white-space:nowrap}
+.chart-periods{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px;background:var(--fog);border-radius:14px;margin:15px 0 10px}
+.chart-periods button,.sky .chart-periods button{padding:6px 0;font-size:12px;background:transparent;min-height:37px;border-radius:10px;color:var(--accent)}
+.chart-periods button.chosen{background:#fff;box-shadow:0 2px 6px #6a4f6413;border:1px solid var(--line)}
+.chart-caption,.chart-range,.vol-summary{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.chart-caption small:last-child{color:#b77d4c}.chart-caption small,.chart-range small{font-size:10px}
+.chart-range button,.chart-arrows button{font-size:11px;min-height:36px;padding:7px 10px;white-space:nowrap}
+.chart-range{margin:3px 0 10px}.chart-legend{display:block;font-size:10px;line-height:1.6}.legend-up{color:#39866f}.legend-down{color:#9866ae}
+.chart-arrows{display:flex;gap:5px}.chart-arrows button{min-width:37px;font-size:19px}
+.bucket-date{display:block;font-size:14px;color:var(--accent);margin:6px 0}
+.candle-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px 0}
+.candle-values div{padding:10px;background:var(--fog);border-radius:12px;min-width:0}.candle-values small,.candle-values b{display:block}.candle-values b{font-size:14px;margin-top:3px;overflow-wrap:anywhere}
+.vol-summary{background:var(--fog);padding:10px;border-radius:12px;margin-bottom:10px;font-size:12px;flex-wrap:wrap}
+@media(max-width:360px){button.token-card{padding:9px}.token-card .price{font-size:19px}.chart-caption small{font-size:9px}}

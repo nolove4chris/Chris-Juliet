@@ -43,7 +43,7 @@ function render(){
  if(juror){$('app').innerHTML=guest?trial(guest,true):empty('초대권 확인 중…');return}
  if(!s?.profiles){$('app').innerHTML=welcome();if(pair&&[0,1].includes(s.invitedRole))selectRole(s.invitedRole);return}
  $('who').textContent=s.profiles[s.role].name;navigation()
- const view={home,trade:tradeForm,history:()=>card('<h3>Trade History</h3>'+ (trades().map(t=>tradeEntry(t)).join('')||empty('아직 거래가 없어요.'))),court,settings,report,archive}
+ const view={home,trade:tradeForm,chartDetail:detailChart,history:()=>card('<h3>Trade History</h3>'+ (trades().map(t=>tradeEntry(t)).join('')||empty('아직 거래가 없어요.'))),court,settings,report,archive}
  $('app').innerHTML=(page!=='home'&&!s.linked?banner():'')+(view[page]?view[page]():letters())
  if(!s.linked)document.querySelectorAll('#app .card button.primary').forEach(b=>{if(!['settings','archive'].includes(page))b.disabled=true})
  if($('qty'))estimate()
@@ -90,7 +90,18 @@ function selectRole(i){
  if($('me'))$('me').placeholder=roleNames[i]
  if($('partner'))$('partner').placeholder=roleNames[1-i]
 }
-function welcome(){return `<section class="hero welcome">${art('mail')}<div class="eyebrow">OUR LITTLE LOVE MARKET</div><h2>${pair?'Together, at last.':'Just the two of us.'}</h2><p>${pair?'초대받은 거래소에 내 이름으로 참여해요.':'서로에게 전하는 마음을 차곡차곡 모아 봐요.'}</p></section>`+card(rolePicker()+input('me','나의 애칭 · 선택',s.name||'',24)+(pair?'':input('partner','연인의 애칭 · 선택','',24))+btn('우리의 거래소 시작하기','await start()','primary')+login()+(pair?homeBtn:'')+(old?btn('이전 기록 보관함',"$('app').innerHTML=archive()") :''))}
+function introArt(){return `<svg class="intro-art" viewBox="0 0 320 172" role="img" aria-label="두 사람의 마음이 이어지는 사랑 차트 일러스트">
+ <defs><linearGradient id="introFill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#eeb6ca" stop-opacity=".52"/><stop offset="1" stop-color="#eeb6ca" stop-opacity="0"/></linearGradient><linearGradient id="coinRose" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff8ee"/><stop offset="1" stop-color="#f6a9c4"/></linearGradient><linearGradient id="coinSky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6fcff"/><stop offset="1" stop-color="#a9d6ef"/></linearGradient></defs>
+ <g stroke="#b77d99" opacity=".13" stroke-dasharray="3 5"><path d="M20 43H300M20 82H300M20 121H300"/></g>
+ <path d="M20 135 53 110 85 119 118 80 149 87 182 45 214 61 247 30 300 13V150H20Z" fill="url(#introFill)"/>
+ <path d="M20 135 53 110 85 119 118 80 149 87 182 45 214 61 247 30 300 13" fill="none" stroke="#d783a2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M20 145 53 134 85 139 118 114 149 122 182 94 214 102 247 65 300 48" fill="none" stroke="#86b7dc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+ <g transform="translate(118 80)"><circle r="17" fill="url(#coinRose)" stroke="#fff" stroke-width="2"/><path d="M0 -3C-11 -13 -14 1 0 10C14 1 11 -13 0 -3" fill="#c56a91"/></g>
+ <g transform="translate(247 65)"><circle r="16" fill="url(#coinSky)" stroke="#fff" stroke-width="2"/><path d="M0 -3C-11 -13 -14 1 0 10C14 1 11 -13 0 -3" fill="#6ca0ca"/></g>
+ <g transform="translate(182 45)"><circle r="5" fill="#d783a2" stroke="white" stroke-width="2"/></g><g transform="translate(300 13)"><circle r="5" fill="#d783a2" stroke="white" stroke-width="2"/></g>
+ <g fill="#e1a0b7"><path d="M62 21l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/><path d="M277 96l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
+ </svg>`}
+function welcome(){return (pair?`<section class="hero welcome invite-welcome">${art('mail')}<div class="eyebrow">OUR LITTLE LOVE MARKET</div><h2>Together, at last.</h2><p>초대받은 거래소에 내 이름으로 참여해요.</p><small>둘만의 사랑을 가상 포인트로 기록하는 공간이에요.</small></section>`:`<section class="hero welcome intro"><div class="eyebrow">OUR LITTLE LOVE MARKET</div>${introArt()}<h2>우리의 사랑은<br>오늘 얼마일까?</h2><p>설렘도, 고마움도, 작은 서운함도.<br>서로의 마음을 거래하고,<br>둘만의 사랑 차트를 만들어 보세요.</p><div class="intro-actions"><span>♡ 마음을 전하고</span><span>↗ 사랑을 기록하고</span></div><small>실제 돈이 아닌 우리만의 사랑 포인트예요.</small></section>`)+card(rolePicker()+input('me','나의 애칭 · 선택',s.name||'',24)+(pair?'':input('partner','연인의 애칭 · 선택','',24))+btn('우리의 사랑 거래소 시작하기','await start()','primary')+login()+(pair?homeBtn:'')+(old?btn('이전 기록 보관함',"$('app').innerHTML=archive()") :''))}
 async function start(){
  const selected=document.querySelector('input[name=coupleRole]:checked'),role=pair?s.invitedRole:selected?Number(selected.value):null
  if(![0,1].includes(role))throw Error('Chris 또는 Juliet을 먼저 선택해 주세요.')
@@ -184,6 +195,8 @@ async function restore(){
 }
 try{old=JSON.parse(localStorage.getItem('cj-love-v1'))}catch{}
 setInterval(tick,1000)
+let lastChartMinute=-1
+setInterval(()=>{const minute=Math.floor(time()/60000);if(page==='chartDetail'&&s?.profiles&&!document.hidden&&!busy&&minute!==lastChartMinute){lastChartMinute=minute;renderChartOnly()}},15000)
 setInterval(()=>{if(!document.hidden&&api&&(juror||page==='coupon'))refresh()},15000)
 window.addEventListener('online',()=>refresh(true))
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js')
